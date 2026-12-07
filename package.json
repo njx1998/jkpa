@@ -7,8 +7,10 @@
   },
   "scripts": {
     "dev": "vitepress dev docs",
-    "build": "vitepress build docs",
-    "preview": "vitepress preview docs"
+    "build": "vitepress build docs && node scripts/cleanup-fonts.mjs && node scripts/gen-rss.mjs",
+    "build:only": "vitepress build docs",
+    "preview": "vitepress preview docs",
+    "clean": "node -e \"require('fs').rmSync('docs/.vitepress/dist',{recursive:true,force:true});require('fs').rmSync('docs/.vitepress/cache',{recursive:true,force:true});console.log('已清理 dist 与 cache')\""
   },
   "devDependencies": {
     "@chunge16/vitepress-blogs-theme": "^1.0.0",

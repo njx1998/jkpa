@@ -167,17 +167,58 @@
 }
 
 /* 项目卡片 */
+.projects-page > h1:first-of-type {
+  margin-top: 8px;
+}
+
+.projects-lead {
+  margin: 8px 0 4px;
+  font-size: 15px;
+  color: var(--vp-c-text-2);
+  line-height: 1.7;
+}
+
+/* layout: page 不限制内容宽度，这里统一收窄到正文宽度，避免卡片贴边 */
+.vp-doc .projects-page,
+.vp-doc .demo-frame {
+  max-width: var(--jkpa-content-width);
+}
+
+.vp-doc .projects-page {
+  margin: 0 auto;
+}
+
+/* layout: page 的正文容器默认没有左右内边距，补上避免贴视口边缘 */
+.vp-doc .content-body > .content {
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
+@media (min-width: 768px) {
+  .vp-doc .content-body > .content {
+    padding-left: 48px;
+    padding-right: 48px;
+  }
+}
+
+@media (max-width: 419px) {
+  .vp-doc .content-body > .content {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+
 .project-grid {
   display: grid;
-  gap: 20px;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  margin-top: 24px;
+  gap: 18px;
+  grid-template-columns: repeat(auto-fit, minmax(272px, 1fr));
+  margin: 22px 0 6px;
 }
 
 .project-card {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 11px;
   padding: 20px;
   border: 1px solid var(--vp-c-divider);
   border-radius: var(--jkpa-radius);
@@ -191,6 +232,13 @@
   transform: translateY(-3px);
   border-color: var(--jkpa-brand);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+/* 卡片内的 h/p/ul 不应继承正文排版的大间距 */
+.project-card p,
+.project-card ul {
+  margin: 0;
+  padding: 0;
 }
 
 .project-card__head {
@@ -242,9 +290,87 @@
 
 .project-card__link {
   margin-top: auto;
-  font-size: 14px;
-  font-weight: 500;
+  padding-top: 4px;
+  font-size: 13.5px;
+  font-weight: 600;
   color: var(--jkpa-brand);
+}
+
+/* 演示 iframe：带标题栏的框体 */
+.demo-frame {
+  margin: 16px auto 20px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.demo-frame__bar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 13px;
+  border-bottom: 1px solid var(--vp-c-divider);
+  background: var(--jkpa-bg-alt);
+  font-size: 12.5px;
+}
+
+.demo-frame__dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: #22c55e;
+}
+
+.demo-frame__title {
+  color: var(--vp-c-text-2);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.demo-frame__hint {
+  font-size: 11.5px;
+  color: var(--vp-c-text-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 767px) {
+  .demo-frame__hint {
+    display: none;
+  }
+}
+
+.demo-frame__open {
+  margin-left: auto;
+  flex: none;
+  font-size: 12px;
+  color: var(--jkpa-brand);
+  text-decoration: none;
+}
+
+.demo-frame__open:hover {
+  text-decoration: underline;
+}
+
+.demo-frame iframe {
+  display: block;
+  width: 100%;
+  height: 720px;
+  border: 0;
+}
+
+@media (max-width: 767px) {
+  .demo-frame iframe {
+    height: 540px;
+  }
+  .project-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* 正文排版 */
@@ -255,4 +381,127 @@
 
 .VPDoc .content-container {
   max-width: var(--jkpa-content-width);
+}
+
+/* ============================================================
+   404 页
+   ============================================================ */
+.not-found-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 24px 0 28px;
+}
+
+.not-found-actions .btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 9px 18px;
+  border: 1px solid var(--vp-c-brand);
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--vp-c-brand);
+  text-decoration: none;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.not-found-actions .btn:hover {
+  background-color: var(--vp-c-brand);
+  color: #fff;
+  text-decoration: none;
+}
+
+.not-found-tips {
+  margin-top: 8px;
+  padding-top: 20px;
+  border-top: 1px solid var(--vp-c-divider);
+  font-size: 14px;
+  color: var(--vp-c-text-2);
+}
+
+.not-found-tips ul {
+  margin-top: 8px;
+}
+
+/* ============================================================
+   文章正文排版打磨
+   ============================================================ */
+.vp-doc h2 {
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid var(--vp-c-divider);
+}
+
+.vp-doc h2::before {
+  content: '';
+  display: inline-block;
+  width: 4px;
+  height: 0.92em;
+  margin-right: 9px;
+  border-radius: 2px;
+  background: var(--jkpa-brand);
+  vertical-align: -0.08em;
+}
+
+.vp-doc blockquote {
+  border-left: 4px solid var(--vp-c-brand);
+  border-radius: 0 8px 8px 0;
+  background-color: var(--vp-c-brand-dimm);
+}
+
+.vp-doc table {
+  display: table;
+  width: 100%;
+}
+
+/* 表格在窄屏可横向滚动，避免撑破布局 */
+.vp-doc .table-wrap,
+.vp-doc div:has(> table) {
+  overflow-x: auto;
+}
+
+.vp-doc th {
+  background-color: var(--jkpa-bg-alt);
+}
+
+.vp-doc img {
+  border-radius: 10px;
+}
+
+.vp-doc a {
+  text-underline-offset: 3px;
+}
+
+/* 行内代码 */
+.vp-doc :not(pre) > code {
+  border-radius: 5px;
+  padding: 2px 6px;
+  font-size: 0.88em;
+  background-color: var(--jkpa-bg-alt);
+  border: 1px solid var(--vp-c-divider);
+}
+
+/* 代码块 */
+.vp-doc div[class*='language-'] {
+  border-radius: 10px;
+}
+
+/* ============================================================
+   项目页：iframe 容器在窄屏回退
+   ============================================================ */
+@media (max-width: 767px) {
+  .vp-doc iframe {
+    height: 520px !important;
+  }
+}
+
+/* 尊重「减少动态效果」：关掉所有位移动画 */
+@media (prefers-reduced-motion: reduce) {
+  .project-card:hover {
+    transform: none;
+  }
+  * {
+    scroll-behavior: auto !important;
+  }
 }

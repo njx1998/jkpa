@@ -68,6 +68,26 @@
   .field textarea { resize: vertical; min-height: 76px; line-height: 1.65; }
   .field .hint { font-size: 11.5px; color: #9ca3af; margin-top: 4px; }
 
+  /* 文件上传 */
+  .field input[type="file"] {
+    width: 100%; font-size: 12.5px; color: #4b5563; cursor: pointer;
+    border: 1px dashed #cbd5e1; border-radius: 7px; padding: 9px 10px; background: #fcfcfd;
+  }
+  .field input[type="file"]:hover { border-color: var(--brand); background: #f8fbfe; }
+  .file-preview { margin-top: 9px; }
+  .file-preview-img {
+    max-width: 100%; max-height: 200px; border-radius: 7px;
+    border: 1px solid var(--line); display: block; object-fit: contain; background: #f8fafc;
+  }
+
+  /* Canvas 处理结果 */
+  .canvas-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 11px; }
+  .canvas-bar input[type="range"] { width: 150px; accent-color: var(--brand); }
+  .canvas-out {
+    max-width: 100%; height: auto; display: block; margin: 0 auto;
+    border: 1px solid var(--line); border-radius: 8px; background: #fff;
+  }
+
   .btn { border: 1px solid #d1d5db; background: #fff; border-radius: 7px; padding: 7px 14px; font-size: 13px; cursor: pointer; font-family: inherit; color: var(--ink); }
   .btn:hover { background: #f9fafb; }
   .btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 600; }
@@ -4809,6 +4829,17 @@ const toolDesc = el('toolDesc');
 const outMeta = el('outMeta');
 
 let current = null;
+/* 图片字段的 dataURL 缓存：键为「字段名__dataUrl」，与服务端约定的命名一致 */
+const fileData = {};
+
+function readAsDataURL(file) {
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onload = () => resolve(String(fr.result));
+    fr.onerror = () => reject(new Error('文件读取失败'));
+    fr.readAsDataURL(file);
+  });
+}
 
 function toast(msg) {
   const t = el('toast');
@@ -4849,6 +4880,8 @@ function renderSide() {
 function selectTool(id) {
   current = tools.find((t) => t.id === id);
   if (!current) return;
+  // 切换工具时清空图片缓存，避免上一个工具的图片残留
+  for (const k of Object.keys(fileData)) delete fileData[k];
   for (const b of side.querySelectorAll('button')) b.classList.toggle('on', b.dataset.id === id);
   toolName.textContent = current.name;
   toolDesc.textContent = current.desc || '';
@@ -4878,7 +4911,32 @@ function renderForm() {
 
     const id = 'f_' + (autoId++);
     let input;
-    if (f.type === 'textarea' || f.type === 'area') {
+    if (f.type === 'file') {
+      input = document.createElement('input');
+      input.type = 'file';
+      input.accept = f.accept || 'image/*';
+      input.addEventListener('change', async () => {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        if (file.type.indexOf('image/') !== 0) { toast('请选择图片文件'); input.value = ''; return; }
+        if (file.size > 15 * 1024 * 1024) { toast('图片不能超过 15MB'); input.value = ''; return; }
+        try {
+          const dataUrl = await readAsDataURL(file);
+          fileData[f.k + '__dataUrl'] = dataUrl;
+          preview.innerHTML = '';
+          const im = document.createElement('img');
+          im.src = dataUrl;
+          im.className = 'file-preview-img';
+          preview.appendChild(im);
+          const meta = document.createElement('div');
+          meta.className = 'hint';
+          meta.textContent = file.name + ' · ' + (file.size / 1024).toFixed(0) + ' KB · 本地处理，不上传';
+          preview.appendChild(meta);
+        } catch (e) {
+          toast('图片读取失败：' + e.message);
+        }
+      });
+    } else if (f.type === 'textarea' || f.type === 'area') {
       input = document.createElement('textarea');
       input.rows = (f.rows || 4);
     } else if (f.type === 'select' || f.type === 'sel') {
@@ -4895,8 +4953,16 @@ function renderForm() {
     }
     input.id = id;
     input.dataset.k = f.k;
-    if (f.placeholder) input.placeholder = f.placeholder;
+    if (f.placeholder && f.type !== 'file') input.placeholder = f.placeholder;
     wrap.appendChild(input);
+
+    // 图片字段：追加预览容器
+    let preview = null;
+    if (f.type === 'file') {
+      preview = document.createElement('div');
+      preview.className = 'file-preview';
+      wrap.appendChild(preview);
+    }
     if (f.hint) {
       const h = document.createElement('div');
       h.className = 'hint';
@@ -4976,6 +5042,32 @@ function demoFor(f) {
 
 function doRun(btn) {
   const values = collectValues();
+  const hasImageField = (current.fields || []).some((f) => f.type === 'file' && f.accept && f.accept.indexOf('image/') !== -1);
+
+  if (hasImageField) {
+    const imgField = current.fields.find((f) => f.type === 'file' && f.accept && f.accept.indexOf('image/') !== -1);
+    const dataUrl = fileData[imgField.k + '__dataUrl'];
+    if (!dataUrl) { toast('请先选择一张图片'); return; }
+    // 合并 dataURL 与表单值
+    const merged = { ...values, [imgField.k + '__dataUrl']: dataUrl };
+    btn.disabled = true;
+    const old = btn.textContent;
+    btn.textContent = '处理中…';
+    setTimeout(async () => {
+      try {
+        await renderCanvasResult(current, merged);
+        outMeta.textContent = '· 本地 Canvas 处理，图片未上传';
+        toast('处理完成');
+      } catch (e) {
+        out.innerHTML = '<div class="note">处理失败：' + escapeHtml(e.message) + '</div>';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = old;
+      }
+    }, 20);
+    return;
+  }
+
   for (const f of current.fields || []) {
     if (f.required && !String(values[f.k] || '').trim()) {
       toast('请填写：' + f.label);
@@ -5040,6 +5132,202 @@ function renderResult(r) {
   doc.innerHTML = html || '<div class="empty">该工具未返回内容</div>';
   out.innerHTML = '';
   out.appendChild(doc);
+}
+
+/* ============ 本地 Canvas 图像处理 ============ */
+
+function loadImage(dataUrl) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('图片读取失败，请换一张标准 PNG / JPG'));
+    img.src = dataUrl;
+  });
+}
+
+function toGrayCanvas(img, maxSide = 1600) {
+  const ratio = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+  const w = Math.max(1, Math.round(img.naturalWidth * ratio));
+  const hgt = Math.max(1, Math.round(img.naturalHeight * ratio));
+  const cv = document.createElement('canvas');
+  cv.width = w; cv.height = hgt;
+  const ctx = cv.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(img, 0, 0, w, hgt);
+  return { w, h: hgt, ctx, canvas: cv, imageData: ctx.getImageData(0, 0, w, hgt) };
+}
+
+/* Sobel 边缘提取：低于阈值保留为黑线，其余为白底 */
+function sobelEdge(src, threshold, invert) {
+  const { w, h, imageData } = src;
+  const px = imageData.data;
+  const lum = new Float32Array(w * h);
+  for (let i = 0, p = 0; i < px.length; i += 4, p++) {
+    lum[p] = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+  }
+  const out = new ImageData(w, h);
+  const o = out.data;
+  const t = Math.max(4, Math.min(200, Number(threshold) || 60));
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = y * w + x;
+      let gx = 0, gy = 0;
+      if (x > 0 && x < w - 1 && y > 0 && y < h - 1) {
+        const a = lum[i - w - 1], b = lum[i - w], c = lum[i - w + 1];
+        const d = lum[i - 1], f = lum[i + 1];
+        const g = lum[i + w - 1], hh = lum[i + w], k = lum[i + w + 1];
+        gx = (c + 2 * f + k) - (a + 2 * d + g);
+        gy = (g + 2 * hh + k) - (a + 2 * b + c);
+      }
+      const mag = Math.sqrt(gx * gx + gy * gy);
+      let v = mag > t ? 255 : 0;
+      if (invert) v = 255 - v;
+      const p4 = i * 4;
+      o[p4] = v; o[p4 + 1] = v; o[p4 + 2] = v; o[p4 + 3] = 255;
+    }
+  }
+  return out;
+}
+
+function downloadCanvas(cv, name) {
+  cv.toBlob((blob) => {
+    if (!blob) return;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }, 'image/png');
+}
+
+async function renderCanvasResult(tool, values) {
+  const dataUrl = values.image__dataUrl || Object.entries(values).find(([k]) => k.endsWith('__dataUrl'))?.[1];
+  if (!dataUrl) throw new Error('未找到图片数据');
+  const img = await loadImage(dataUrl);
+  const src = toGrayCanvas(img);
+
+  const wrap = document.createElement('div');
+  wrap.className = 'doc';
+
+  if (tool.id === 'photo-lineart') {
+    const initial = Math.max(10, Math.min(160, Number(values.threshold) || 60));
+    const invert = String(values.invert || '').includes('白线');
+    const cv = document.createElement('canvas');
+    cv.width = src.w; cv.height = src.h;
+    cv.className = 'canvas-out';
+    const ctx = cv.getContext('2d');
+
+    const draw = (t) => ctx.putImageData(sobelEdge(src, t, invert), 0, 0);
+    draw(initial);
+
+    const bar = document.createElement('div');
+    bar.className = 'canvas-bar';
+    const label = document.createElement('span');
+    label.className = 'hint';
+    label.textContent = '边缘阈值';
+    const range = document.createElement('input');
+    range.type = 'range'; range.min = '10'; range.max = '160';
+    range.value = String(initial);
+    const val = document.createElement('span');
+    val.className = 'hint';
+    val.textContent = String(initial);
+    range.addEventListener('input', () => { val.textContent = range.value; draw(range.value); });
+    const dl = document.createElement('button');
+    dl.className = 'btn primary';
+    dl.textContent = '下载 PNG';
+    dl.addEventListener('click', () => downloadCanvas(cv, '线稿.png'));
+    bar.append(label, range, val, dl);
+
+    const tip = document.createElement('p');
+    tip.className = 'hint';
+    tip.style.marginTop = '10px';
+    tip.textContent = '原图 ' + img.naturalWidth + '×' + img.naturalHeight + '，输出 ' + src.w + '×' + src.h + '。线稿为黑白二值图。';
+
+    wrap.append(bar, cv, tip);
+  } else {
+    // 图上编号：点击放置递增数字
+    const cv = document.createElement('canvas');
+    cv.width = src.w; cv.height = src.h;
+    cv.className = 'canvas-out';
+    cv.style.cursor = 'crosshair';
+    const ctx = cv.getContext('2d');
+    const points = [];
+    const style = String(values.style || '圆形数字');
+
+    const redraw = () => {
+      ctx.clearRect(0, 0, src.w, src.h);
+      ctx.drawImage(img, 0, 0, src.w, src.h);
+      points.forEach((p, i) => {
+        const n = String(i + 1);
+        ctx.font = 'bold 20px "Microsoft YaHei", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        if (style.includes('引线')) {
+          ctx.strokeStyle = '#e11d48'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + 30, p.y - 30); ctx.stroke();
+          ctx.fillStyle = '#fff';
+          ctx.beginPath(); ctx.arc(p.x + 38, p.y - 38, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#e11d48'; ctx.fillText(n, p.x + 38, p.y - 37);
+        } else if (style.includes('方框')) {
+          ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.strokeStyle = '#e11d48'; ctx.lineWidth = 2;
+          ctx.fillRect(p.x - 15, p.y - 15, 30, 30); ctx.strokeRect(p.x - 15, p.y - 15, 30, 30);
+          ctx.fillStyle = '#e11d48'; ctx.fillText(n, p.x, p.y + 1);
+        } else {
+          ctx.fillStyle = '#e11d48';
+          ctx.beginPath(); ctx.arc(p.x, p.y, 15, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fff'; ctx.fillText(n, p.x, p.y + 1);
+        }
+      });
+    };
+
+    const hit = (e) => {
+      const rect = cv.getBoundingClientRect();
+      return {
+        x: ((e.clientX - rect.left) / rect.width) * cv.width,
+        y: ((e.clientY - rect.top) / rect.height) * cv.height,
+      };
+    };
+    let dragging = -1;
+    cv.addEventListener('click', (e) => {
+      const p = hit(e);
+      points.push(p);
+      redraw();
+      counter.textContent = '已放置 ' + points.length + ' 个标记';
+    });
+    cv.addEventListener('mousedown', (e) => {
+      const p = hit(e);
+      dragging = points.findIndex((q) => Math.hypot(q.x - p.x, q.y - p.y) <= 18);
+      if (dragging >= 0) e.preventDefault();
+    });
+    cv.addEventListener('mousemove', (e) => {
+      if (dragging < 0) return;
+      const p = hit(e);
+      points[dragging].x = p.x; points[dragging].y = p.y;
+      redraw();
+    });
+    window.addEventListener('mouseup', () => { dragging = -1; });
+    redraw();
+
+    const bar = document.createElement('div');
+    bar.className = 'canvas-bar';
+    const undo = document.createElement('button');
+    undo.className = 'btn'; undo.textContent = '撤销一个';
+    undo.addEventListener('click', () => { points.pop(); redraw(); counter.textContent = '已放置 ' + points.length + ' 个标记'; });
+    const clr = document.createElement('button');
+    clr.className = 'btn'; clr.textContent = '清空';
+    clr.addEventListener('click', () => { points.length = 0; redraw(); counter.textContent = '已放置 0 个标记'; });
+    const dl = document.createElement('button');
+    dl.className = 'btn primary'; dl.textContent = '下载 PNG';
+    dl.addEventListener('click', () => downloadCanvas(cv, '编号图.png'));
+    var counter = document.createElement('span');
+    counter.className = 'hint';
+    counter.textContent = '点击图片放置编号，数字自动递增';
+    bar.append(undo, clr, dl, counter);
+
+    wrap.append(bar, cv);
+  }
+
+  out.innerHTML = '';
+  out.appendChild(wrap);
 }
 
 renderSide();
