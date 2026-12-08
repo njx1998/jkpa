@@ -48,8 +48,6 @@ AI 驱动的专利全流程智能工作台。涵盖辅助撰写、OA 答复、�
 
 </div>
 
-</div>
-
 ## 在线体验
 
 <div class="demo-frame">
@@ -72,27 +70,4 @@ AI 驱动的专利全流程智能工作台。涵盖辅助撰写、OA 答复、�
 
 </div>
 
-> 演示版不包含案件管理、积分计费、DOCX 导出与存档，这些需要自建部署后端。
-
-## 本地运行
-
-**ipai-site**
-
-```bash
-git clone https://github.com/njx1998/ipai-site.git
-cd ipai-site
-npm start          # 无需 npm install，零第三方依赖
-```
-
-启动后打开 `http://127.0.0.1:5180`。可选：复制 `.env.example` 为 `.env` 并填写 `LLM_API_KEY` 等变量，即可接入任意 OpenAI 兼容大模型；不配置时所有工具走内置规则引擎，功能完整可用。
-
-**ipassist-workbench**
-
-```bash
-git clone https://github.com/njx1998/ipassist-workbench.git
-cd ipassist-workbench
-npm install
-npm run dev
-```
-
-启动后打开 `http://localhost:5173`，点击右上角「AI 设置」填写本地 Ollama 或任意 OpenAI 兼容接口的地址、模型名与 API Key 即可。未接入大模型时，各功能会自动降级为内置演示数据，交互流程仍可完整走通。
+</div>

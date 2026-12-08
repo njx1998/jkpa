@@ -401,8 +401,7 @@ body {
    项目页（/projects/）— 宽幅双列精致卡片 + 演示工作台框体
    ============================================================ */
 .vp-doc .projects-page,
-.vp-doc .demo-frame,
-.vp-doc .projects-run {
+.vp-doc .demo-frame {
   max-width: var(--jkpa-project-width);
   margin-left: auto;
   margin-right: auto;
@@ -428,10 +427,9 @@ body {
   }
 }
 
-/* 项目页里「在线体验」「本地运行」小节标题与提示块对齐同宽 */
+/* 项目页里「在线体验」小节标题与提示块对齐同宽 */
 .vp-doc:has(.projects-page) h2,
 .vp-doc:has(.projects-page) blockquote,
-.vp-doc:has(.projects-page) p,
 .vp-doc:has(.projects-page) div[class*='language-'] {
   max-width: var(--jkpa-project-width);
   margin-left: auto;
