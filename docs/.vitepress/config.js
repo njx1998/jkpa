@@ -53,6 +53,7 @@ export default defineConfig({
   ],
   themeConfig: {
     logo: '/favicon.svg',
+    logoAlt: 'jkpa 的博客 - 返回首页',
     siteTitle: SITE_TITLE,
     lastUpdated: {
       text: '最后更新',

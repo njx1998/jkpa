@@ -50,8 +50,8 @@ const posts = walk(POSTS_DIR)
   .map((file) => {
     const src = fs.readFileSync(file, 'utf8');
     const fm = parseFrontmatter(src);
-    const rel = path.relative(path.dirname(POSTS_DIR), file).replace(/\\/g, '/').replace(/\.md$/, '');
-    const url = `${HOST}blog/posts/${rel}/`;
+    const rel = path.relative(POSTS_DIR, file).replace(/\\/g, '/').replace(/\.md$/, '');
+    const url = `${HOST}blog/posts/${rel}`; /* cleanUrls：无尾斜杠，与 sitemap 一致 */
     // 正文首段作为摘要
     const body = src.replace(/^---\r?\n[\s\S]*?\r?\n---/, '').trim();
     const firstPara = (body.split(/\r?\n\r?\n/).find((p) => p.trim() && !p.startsWith('#') && !p.startsWith('```')) || '').trim();

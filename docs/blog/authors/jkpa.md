@@ -4,6 +4,8 @@ avatar: /images/avatar.jpg
 comment: false
 ---
 
+<h1 class="sr-only">jkpa</h1>
+
 ## 个人信息
 
 - GitHub：[njx1998](https://github.com/njx1998)

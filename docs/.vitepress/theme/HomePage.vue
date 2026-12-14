@@ -35,7 +35,7 @@ const excerptText = (post, max = 110) => {
 </script>
 
 <template>
-  <section class="jk-home">
+  <section class="jk-home" aria-label="站点首页">
     <!-- Hero -->
     <div class="jk-hero">
       <div class="jk-hero__copy">
@@ -52,8 +52,8 @@ const excerptText = (post, max = 110) => {
       <div class="jk-hero__visual">
         <span class="jk-halo" aria-hidden="true"></span>
         <img class="jk-avatar" :src="avatar" alt="jkpa 的头像" width="512" height="512" />
-        <div class="jk-float jk-float--a"><b>{{ list.length }}</b><span>篇文章</span></div>
-        <div class="jk-float jk-float--b"><b>13</b><span>个在线工具</span></div>
+        <div class="jk-float jk-float--a" aria-hidden="true"><b>{{ list.length }}</b><span>篇文章</span></div>
+        <div class="jk-float jk-float--b" aria-hidden="true"><b>13</b><span>个在线工具</span></div>
       </div>
     </div>
 
@@ -74,7 +74,7 @@ const excerptText = (post, max = 110) => {
           </div>
         </div>
         <div class="jk-feature__art" aria-hidden="true">
-          <img class="jk-feature__img" :src="avatar" alt="" width="512" height="512" loading="lazy" decoding="async" />
+          <img class="jk-feature__img" :src="avatar" alt="" width="512" height="512" decoding="async" />
         </div>
       </a>
     </template>

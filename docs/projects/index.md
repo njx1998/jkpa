@@ -9,6 +9,7 @@ import DemoFrame from '../.vitepress/theme/DemoFrame.vue';
 </script>
 
 <section class="projects-page" aria-label="项目">
+  <h1 class="sr-only">项目</h1>
   <div class="project-grid">
     <article class="project-card">
       <div class="project-card__head">
