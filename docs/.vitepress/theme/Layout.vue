@@ -1,97 +1,52 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { inBrowser, useData, useRoute } from 'vitepress';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { useData, useRoute } from 'vitepress';
 import { VPBTheme } from '@chunge16/vitepress-blogs-theme';
 
 const BaseLayout = VPBTheme.Layout;
-const { isDark, frontmatter } = useData();
+const { frontmatter } = useData();
 const route = useRoute();
 
 const progress = ref(0);
 const showTop = ref(false);
-
-const showProgress = computed(() => frontmatter.value?.layout !== 'home' && frontmatter.value?.layout !== 'page');
+const showProgress = computed(() => frontmatter.value?.blog === 'post');
+let scrollFrame = 0;
+let mounted = false;
 
 function syncScroll() {
-  if (!inBrowser) return;
-  const y = window.scrollY || document.documentElement.scrollTop || 0;
+  scrollFrame = 0;
+  const y = window.scrollY;
   const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
   showTop.value = y > 320;
-  progress.value = max > 0 ? Math.min(100, Math.max(0, (y / max) * 100)) : 0;
+  progress.value = showProgress.value && max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
+}
+
+function queueScroll() {
+  if (mounted && !scrollFrame) scrollFrame = window.requestAnimationFrame(syncScroll);
 }
 
 function scrollToTop() {
-  if (!inBrowser) return;
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({ top: 0, behavior: reduceMotion ? 'instant' : 'smooth' });
 }
 
-/* 将当前深浅主题状态同步给内嵌演示 iframe */
-function syncIframeTheme() {
-  if (!inBrowser) return;
-  const msg = { type: 'jkpa-theme', dark: !!isDark.value };
-  for (const frame of document.querySelectorAll('.demo-frame iframe')) {
-    try {
-      frame.contentWindow?.postMessage(msg, '*');
-    } catch {
-      /* ignore cross-origin */
-    }
-  }
-}
-
-/* 项目页演示框「展开 / 收起」交互（支持 Esc 退出） */
-function onDocClick(e) {
-  const btn = e.target?.closest?.('.demo-frame__expand');
-  if (!btn) return;
-  const box = btn.closest('.demo-frame');
-  if (!box) return;
-  const expanded = box.classList.toggle('is-expanded');
-  btn.textContent = expanded ? '收起 ↙' : '全屏 ↗';
-  document.body.style.overflow = expanded ? 'hidden' : '';
-}
-
-function onKeyDown(e) {
-  if (e.key !== 'Escape') return;
-  const box = document.querySelector('.demo-frame.is-expanded');
-  if (!box) return;
-  box.classList.remove('is-expanded');
-  const btn = box.querySelector('.demo-frame__expand');
-  if (btn) btn.textContent = '全屏 ↗';
-  document.body.style.overflow = '';
-}
-
-function onMessage(e) {
-  if (e.data && e.data.type === 'jkpa-demo-ready') syncIframeTheme();
-}
-
-watch(isDark, () => syncIframeTheme());
-watch(
-  () => route.path,
-  () => {
-    setTimeout(() => {
-      syncScroll();
-      syncIframeTheme();
-    }, 60);
-  }
-);
+watch(() => route.path, async () => {
+  await nextTick();
+  queueScroll();
+});
 
 onMounted(() => {
+  mounted = true;
   syncScroll();
-  syncIframeTheme();
-  window.addEventListener('scroll', syncScroll, { passive: true });
-  window.addEventListener('resize', syncScroll, { passive: true });
-  window.addEventListener('keydown', onKeyDown);
-  window.addEventListener('message', onMessage);
-  document.addEventListener('click', onDocClick);
+  window.addEventListener('scroll', queueScroll, { passive: true });
+  window.addEventListener('resize', queueScroll, { passive: true });
 });
 
 onBeforeUnmount(() => {
-  if (!inBrowser) return;
-  window.removeEventListener('scroll', syncScroll);
-  window.removeEventListener('resize', syncScroll);
-  window.removeEventListener('keydown', onKeyDown);
-  window.removeEventListener('message', onMessage);
-  document.removeEventListener('click', onDocClick);
-  document.body.style.overflow = '';
+  mounted = false;
+  window.cancelAnimationFrame(scrollFrame);
+  window.removeEventListener('scroll', queueScroll);
+  window.removeEventListener('resize', queueScroll);
 });
 </script>
 
@@ -100,13 +55,13 @@ onBeforeUnmount(() => {
     v-if="showProgress"
     class="jkpa-read-progress"
     aria-hidden="true"
-    :style="{ transform: `scaleX(${progress / 100})` }"
+    :style="{ transform: `scaleX(${progress})` }"
   />
   <BaseLayout />
   <button
+    v-if="showTop"
     type="button"
-    class="jkpa-back-top"
-    :class="{ 'is-visible': showTop }"
+    class="jkpa-back-top is-visible"
     aria-label="回到顶部"
     title="回到顶部"
     @click="scrollToTop"

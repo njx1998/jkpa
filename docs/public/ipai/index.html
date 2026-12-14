@@ -7,14 +7,18 @@
 <style>
   *, *::before, *::after { box-sizing: border-box; }
   :root {
-    --brand: #0284c7; --brand-dark: #0369a1; --brand-light: #e0f2fe;
+    color-scheme: light;
+    --brand: #0369a1; --brand-dark: #075985; --brand-light: #e0f2fe;
+    --action: #0369a1; --action-hover: #075985;
     --ink: #1f2937; --muted: #6b7280; --line: #e5e7eb; --bg: #f8fafc;
     --card-bg: #ffffff; --card-hd-line: #f1f3f5; --code-bg: #f6f8fa; --code-line: #eaeef2;
     --note-bg: #fffbeb; --note-line: #fde68a; --note-ink: #78350f;
     --quote-bg: #f0f9ff; --quote-ink: #334155;
   }
   body.jkpa-dark {
-    --brand: #38bdf8; --brand-dark: #0ea5e9; --brand-light: rgba(56, 189, 248, 0.16);
+    color-scheme: dark;
+    --brand: #7dd3fc; --brand-dark: #bae6fd; --brand-light: rgba(56, 189, 248, 0.16);
+    --action: #075985; --action-hover: #0369a1;
     --ink: #e2e8f0; --muted: #94a3b8; --line: #2a3346; --bg: #0f1117;
     --card-bg: #171a23; --card-hd-line: #222a3a; --code-bg: #10151f; --code-line: #232c3d;
     --note-bg: #2d2413; --note-line: #7c5a10; --note-ink: #f3d28b;
@@ -38,9 +42,10 @@
   header a { font-size: 12px; color: var(--brand); text-decoration: none; border: 1px solid #bae6fd; border-radius: 6px; padding: 4px 10px; white-space: nowrap; }
   header a:hover { background: var(--brand-light); }
 
-  main { flex: 1; display: flex; min-height: 0; }
+  body.is-embedded > header { display: none; }
+  main { flex: 1; display: flex; min-width: 0; min-height: 0; }
 
-  .side { width: 250px; flex-shrink: 0; background: var(--card-bg); border-right: 1px solid var(--line); overflow-y: auto; padding: 10px 0 30px; }
+  .side { width: 224px; flex-shrink: 0; background: var(--card-bg); border-right: 1px solid var(--line); overflow-y: auto; padding: 10px 0 30px; }
   .side .grp { margin-bottom: 4px; }
   .side .grp > .h { font-size: 11px; font-weight: 700; color: #9ca3af; letter-spacing: .06em; padding: 12px 16px 6px; }
   .side button {
@@ -50,18 +55,29 @@
   }
   .side button:hover { background: color-mix(in srgb, var(--brand) 8%, transparent); }
   .side button.on { background: var(--brand-light); color: var(--brand-dark); font-weight: 600; box-shadow: inset 3px 0 0 var(--brand); }
-  .side button .free { font-size: 10px; color: #059669; background: #d1fae5; border-radius: 4px; padding: 0 5px; margin-left: auto; font-weight: 700; }
-  body.jkpa-dark .side button .free { color: #6ee7a0; background: rgba(16, 185, 129, 0.18); }
-  .side button .price { font-size: 10.5px; color: var(--muted); margin-left: auto; }
+  .tool-picker { display: none; }
+  .tool-picker select {
+    min-width: 0; width: 100%; min-height: 42px; border: 1px solid var(--line);
+    border-radius: 8px; padding: 6px 9px; background: var(--card-bg); color: var(--ink); font: inherit;
+  }
+  .work { flex: 1; min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+  .work .bar { background: var(--card-bg); border-bottom: 1px solid var(--line); padding: 10px 18px; flex-shrink: 0; }
+  .work .bar .name { font-size: 15px; font-weight: 650; margin: 0; }
+  .work .bar .desc { display: block; font-size: 12px; color: var(--muted); }
+  .demo-notice { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+  .work .body { flex: 1; min-height: 0; overflow: auto; padding: 16px 18px 30px; }
 
-  .work { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-  .work .bar { background: var(--card-bg); border-bottom: 1px solid var(--line); padding: 10px 20px; flex-shrink: 0; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .work .bar .name { font-size: 15px; font-weight: 650; }
-  .work .bar .desc { font-size: 12px; color: var(--muted); }
-  .work .body { flex: 1; overflow-y: auto; padding: 18px 20px 40px; }
-
-  .split { display: grid; grid-template-columns: minmax(300px, 400px) 1fr; gap: 18px; align-items: start; }
-  @media (max-width: 900px) { .split { grid-template-columns: 1fr; } .side { width: 100%; max-height: 180px; border-right: 0; border-bottom: 1px solid var(--line); } main { flex-direction: column; } }
+  .split { display: grid; grid-template-columns: minmax(260px, .9fr) minmax(0, 1.1fr); gap: 16px; align-items: start; }
+  .split > *, .card, .field input, .field select { min-width: 0; }
+  :where(a, button, input, select, textarea):focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  #outMeta { font-size: 12px; font-weight: 400; color: var(--muted); }
+  @media (max-width: 760px) {
+    .side { display: none; }
+    .tool-picker { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; margin-bottom: 8px; font-size: 12px; font-weight: 600; }
+    .split { grid-template-columns: minmax(0, 1fr); }
+    .work .bar, .work .body { padding-inline: 12px; }
+    .btn { min-height: 40px; }
+  }
 
   .card { background: var(--card-bg); border: 1px solid var(--line); border-radius: 10px; }
   .card > .hd { padding: 11px 14px; border-bottom: 1px solid var(--card-hd-line); font-size: 13px; font-weight: 650; display: flex; align-items: center; gap: 8px; }
@@ -102,14 +118,15 @@
 
   .btn { border: 1px solid var(--line); background: var(--card-bg); border-radius: 7px; padding: 7px 14px; font-size: 13px; cursor: pointer; font-family: inherit; color: var(--ink); }
   .btn:hover { background: color-mix(in srgb, var(--brand) 7%, var(--card-bg)); border-color: color-mix(in srgb, var(--brand) 45%, var(--line)); }
-  .btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 600; }
-  .btn.primary:hover { background: var(--brand-dark); border-color: var(--brand-dark); }
+  .btn.primary { background: var(--action); border-color: var(--action); color: #fff; font-weight: 600; }
+  .btn.primary:hover { background: var(--action-hover); border-color: var(--action-hover); }
   .btn.primary:disabled { opacity: .5; cursor: not-allowed; }
   .row-btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 4px; }
 
   .out .card > .bd { min-height: 240px; }
   .empty { color: var(--muted); font-size: 13px; text-align: center; padding: 60px 20px; }
 
+  .doc, .file-preview { overflow-wrap: anywhere; }
   .doc h1 { font-size: 19px; margin: 18px 0 10px; line-height: 1.4; }
   .doc h1:first-child { margin-top: 0; }
   .doc h2 { font-size: 15.5px; margin: 20px 0 8px; padding-bottom: 5px; border-bottom: 1px solid var(--card-hd-line); }
@@ -118,7 +135,7 @@
   .doc ul, .doc ol { margin: 8px 0; padding-left: 22px; }
   .doc li { margin: 3px 0; }
   .doc blockquote { margin: 11px 0; padding: 9px 13px; border-left: 3px solid var(--brand); background: var(--quote-bg); color: var(--quote-ink); }
-  .doc .note { margin: 12px 0; padding: 10px 13px; background: var(--note-bg); border: 1px solid var(--note-line); border-radius: 7px; font-size: 12.5px; color: var(--note-ink); }
+  #out .note { margin: 12px 0; padding: 10px 13px; background: var(--note-bg); border: 1px solid var(--note-line); border-radius: 7px; font-size: 12.5px; color: var(--note-ink); }
   .doc table { border-collapse: collapse; width: 100%; margin: 11px 0; font-size: 12.5px; display: block; overflow-x: auto; }
   .doc th, .doc td { border: 1px solid var(--line); padding: 6px 9px; text-align: left; vertical-align: top; }
   .doc th { background: var(--bg); font-weight: 650; }
@@ -135,12 +152,9 @@
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-  .banner {
-    background: var(--card-bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px 15px;
-    margin-bottom: 16px; font-size: 12.5px; color: var(--ink); line-height: 1.75;
+  @media (prefers-reduced-motion: reduce) {
+    body, .toast { transition: none; }
   }
-  .banner b { color: var(--ink); }
-  .badge-demo { display: inline-block; font-size: 11px; font-weight: 700; background: var(--note-bg); color: var(--note-ink); border-radius: 5px; padding: 1px 7px; margin-right: 6px; }
 </style>
 </head>
 <body>
@@ -148,32 +162,31 @@
   <h1>知识产权 AI 工作台</h1>
   <span class="tag">在线演示</span>
   <span class="spacer"></span>
-  <span class="note">引擎在浏览器本地运行 · 数据不上传</span>
-  <a href="https://github.com/njx1998/ipai-site" target="_blank" rel="noreferrer">源码</a>
+  <span class="note">免登录 · 图片仅在浏览器内处理</span>
+  <a href="../projects/">返回项目</a>
 </header>
 
 <main>
-  <nav class="side" id="side"></nav>
-  <section class="work">
+  <nav class="side" id="side" aria-label="工作台工具"></nav>
+  <section class="work" aria-labelledby="toolName">
     <div class="bar">
-      <span class="name" id="toolName">请选择工具</span>
+      <div class="tool-picker">
+        <label for="toolPicker">选工具</label>
+        <select id="toolPicker"></select>
+      </div>
+      <h2 class="name" id="toolName">请选择工具</h2>
       <span class="desc" id="toolDesc"></span>
+      <p class="demo-notice" id="demoNotice" hidden>检索与报告使用示例语料。</p>
     </div>
     <div class="body">
-      <div class="banner">
-        <span class="badge-demo">演示版</span>
-        <b>42 个工具的真实规则引擎在这里本地运行</b>，产出与服务端完全一致的结构化初稿。
-        无登录、无支付、不存档：所有计算在你的浏览器内完成，关闭页面即清空。
-        需要完整功能（案件管理、积分、导出 DOCX）请<a href="https://github.com/njx1998/ipai-site" target="_blank" rel="noreferrer" style="color:#0284c7">自建部署</a>。
-      </div>
       <div class="split">
         <div class="card">
           <div class="hd">参数</div>
-          <div class="bd"><div id="form"><div class="empty">从左侧选择一个工具</div></div></div>
+          <div class="bd"><div id="form"><div class="empty">选择一个工具开始</div></div></div>
         </div>
         <div class="out">
           <div class="card">
-            <div class="hd">生成结果 <span id="outMeta" style="font-weight:400;color:#9ca3af;font-size:11.5px"></span></div>
+            <div class="hd">生成结果 <span id="outMeta"></span></div>
             <div class="bd"><div id="out"><div class="empty">填写参数后点击「生成」</div></div></div>
           </div>
         </div>
@@ -182,7 +195,7 @@
   </section>
 </main>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-atomic="true"></div>
 
 <script type="module">
 /**
@@ -4830,24 +4843,30 @@ export { __m };
 
 /* ============ 演示页逻辑 ============ */
 const { tools, categories } = catalog;
-const { uiFor } = uiSchema;
+const embedded = window.parent !== window;
+const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+let hostTheme;
 
-/* ---- 跟随宿主博客主题（postMessage 协议：{type:'jkpa-theme', dark:boolean}） ---- */
-function applyTheme(dark) {
-  document.body.classList.toggle('jkpa-dark', !!dark);
+function applyTheme() {
+  document.body.classList.toggle('jkpa-dark', hostTheme ?? systemDark.matches);
 }
 
-/* 初次加载：优先跟随宿主已有状态，否则用系统偏好 */
-window.addEventListener('message', (e) => {
-  if (e.data && e.data.type === 'jkpa-theme') applyTheme(e.data.dark);
-});
-
-if (window.self !== window.top) {
-  // 处于 iframe 内：通知宿主本页已就绪，宿主会回传当前主题
-  window.parent?.postMessage({ type: 'jkpa-demo-ready' }, '*');
-} else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-  applyTheme(true);
+if (embedded) {
+  document.body.classList.add('is-embedded');
+  const notifyParent = (type) => window.parent.postMessage({ type }, location.origin);
+  window.addEventListener('message', (event) => {
+    if (event.origin !== location.origin || event.source !== window.parent) return;
+    if (event.data?.type !== 'jkpa-theme' || typeof event.data.dark !== 'boolean') return;
+    hostTheme = event.data.dark;
+    applyTheme();
+  });
+  window.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !event.defaultPrevented) notifyParent('jkpa-demo-collapse');
+  });
+  notifyParent('jkpa-demo-ready');
 }
+systemDark.addEventListener('change', applyTheme);
+applyTheme();
 
 const el = (id) => document.getElementById(id);
 const side = el('side');
@@ -4856,10 +4875,26 @@ const out = el('out');
 const toolName = el('toolName');
 const toolDesc = el('toolDesc');
 const outMeta = el('outMeta');
-
+const picker = el('toolPicker');
+const workBody = document.querySelector('.work .body');
+const toolMap = new Map(tools.map((tool) => [tool.id, tool]));
+const selectedImages = new WeakMap();
+const isImageField = (field) => field.type === 'file' && field.accept?.startsWith('image/');
+const isNarrow = window.matchMedia('(max-width: 760px)');
 let current = null;
-/* 图片字段的 dataURL 缓存：键为「字段名__dataUrl」，与服务端约定的命名一致 */
-const fileData = {};
+let outputVersion = 0;
+
+function resetResult() {
+  outputVersion += 1;
+  outMeta.textContent = '';
+  out.innerHTML = '<div class="empty">填写参数后点击「生成」</div>';
+}
+
+function revealResult() {
+  if (!isNarrow.matches) return;
+  const top = out.closest('.card').getBoundingClientRect().top;
+  workBody.scrollTop += top - workBody.getBoundingClientRect().top - 8;
+}
 
 function readAsDataURL(file) {
   return new Promise((resolve, reject) => {
@@ -4878,8 +4913,7 @@ function toast(msg) {
   toast._t = setTimeout(() => t.classList.remove('show'), 2200);
 }
 
-function renderSide() {
-  side.innerHTML = '';
+function renderToolNavigation() {
   for (const cat of categories) {
     const list = tools.filter((t) => t.cat === cat.id);
     if (!list.length) continue;
@@ -4889,34 +4923,40 @@ function renderSide() {
     h.className = 'h';
     h.textContent = cat.name;
     grp.appendChild(h);
+    const options = document.createElement('optgroup');
+    options.label = cat.name;
     for (const t of list) {
       const b = document.createElement('button');
+      b.type = 'button';
       b.dataset.id = t.id;
-      const span = document.createElement('span');
-      span.textContent = t.name;
-      b.appendChild(span);
-      const tag = document.createElement('span');
-      if (t.free) { tag.className = 'free'; tag.textContent = 'FREE'; }
-      else { tag.className = 'price'; tag.textContent = t.price; }
-      b.appendChild(tag);
+      b.textContent = t.name;
       b.addEventListener('click', () => selectTool(t.id));
       grp.appendChild(b);
+      options.appendChild(new Option(t.name, t.id));
     }
     side.appendChild(grp);
+    picker.appendChild(options);
   }
+  picker.addEventListener('change', () => selectTool(picker.value));
 }
 
 function selectTool(id) {
-  current = tools.find((t) => t.id === id);
-  if (!current) return;
-  // 切换工具时清空图片缓存，避免上一个工具的图片残留
-  for (const k of Object.keys(fileData)) delete fileData[k];
-  for (const b of side.querySelectorAll('button')) b.classList.toggle('on', b.dataset.id === id);
+  const next = toolMap.get(id);
+  if (!next || next === current) return;
+  current = next;
+  picker.value = id;
+  for (const b of side.querySelectorAll('button')) {
+    const active = b.dataset.id === id;
+    b.classList.toggle('on', active);
+    if (active) b.setAttribute('aria-current', 'true');
+    else b.removeAttribute('aria-current');
+  }
   toolName.textContent = current.name;
   toolDesc.textContent = current.desc || '';
-  outMeta.textContent = '';
+  el('demoNotice').hidden = current.cat !== 'search';
   renderForm();
-  out.innerHTML = '<div class="empty">填写参数后点击「生成」</div>';
+  resetResult();
+  workBody.scrollTop = 0;
   if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
 }
 
@@ -4938,31 +4978,46 @@ function renderForm() {
     }
     wrap.appendChild(lab);
 
+    if (f.type === 'file' && !isImageField(f)) continue;
     const id = 'f_' + (autoId++);
     let input;
-    if (f.type === 'file') {
+    let preview;
+    if (isImageField(f)) {
       input = document.createElement('input');
       input.type = 'file';
-      input.accept = f.accept || 'image/*';
+      input.accept = 'image/png,image/jpeg,image/webp,image/bmp,.bmp';
+      preview = document.createElement('div');
+      preview.className = 'file-preview';
       input.addEventListener('change', async () => {
-        const file = input.files && input.files[0];
+        selectedImages.delete(input);
+        preview.replaceChildren();
+        delete input.dataset.loading;
+        resetResult();
+        const file = input.files[0];
         if (!file) return;
-        if (file.type.indexOf('image/') !== 0) { toast('请选择图片文件'); input.value = ''; return; }
-        if (file.size > 15 * 1024 * 1024) { toast('图片不能超过 15MB'); input.value = ''; return; }
+        if (file.size > 15 * 1024 * 1024) {
+          toast('请选择 15MB 以内的图片');
+          input.value = '';
+          return;
+        }
+        input.dataset.loading = 'true';
+        const isCurrent = () => input.isConnected && input.files[0] === file;
         try {
-          const dataUrl = await readAsDataURL(file);
-          fileData[f.k + '__dataUrl'] = dataUrl;
-          preview.innerHTML = '';
-          const im = document.createElement('img');
-          im.src = dataUrl;
-          im.className = 'file-preview-img';
-          preview.appendChild(im);
+          const image = await loadImage(await readAsDataURL(file));
+          if (!isCurrent()) return;
+          selectedImages.set(input, image);
+          image.className = 'file-preview-img';
+          image.alt = '所选图片预览';
           const meta = document.createElement('div');
           meta.className = 'hint';
-          meta.textContent = file.name + ' · ' + (file.size / 1024).toFixed(0) + ' KB · 本地处理，不上传';
-          preview.appendChild(meta);
-        } catch (e) {
-          toast('图片读取失败：' + e.message);
+          meta.textContent = file.name + ' · ' + (file.size / 1024).toFixed(1) + ' KB';
+          preview.append(image, meta);
+        } catch {
+          if (!isCurrent()) return;
+          input.value = '';
+          toast('图片读取失败，请选择 PNG、JPG、WebP 或 BMP。');
+        } finally {
+          if (input.isConnected && (!input.files[0] || input.files[0] === file)) delete input.dataset.loading;
         }
       });
     } else if (f.type === 'textarea' || f.type === 'area') {
@@ -4981,17 +5036,11 @@ function renderForm() {
       input.type = 'text';
     }
     input.id = id;
+    lab.htmlFor = id;
     input.dataset.k = f.k;
     if (f.placeholder && f.type !== 'file') input.placeholder = f.placeholder;
     wrap.appendChild(input);
-
-    // 图片字段：追加预览容器
-    let preview = null;
-    if (f.type === 'file') {
-      preview = document.createElement('div');
-      preview.className = 'file-preview';
-      wrap.appendChild(preview);
-    }
+    if (preview) wrap.appendChild(preview);
     if (f.hint) {
       const h = document.createElement('div');
       h.className = 'hint';
@@ -5021,27 +5070,33 @@ function renderForm() {
     for (const x of form.querySelectorAll('[data-k]')) {
       if (x.tagName === 'SELECT') x.selectedIndex = 0;
       else x.value = '';
+      if (x.type === 'file') {
+        selectedImages.delete(x);
+        delete x.dataset.loading;
+        x.parentElement.querySelector('.file-preview')?.replaceChildren();
+      }
     }
-    out.innerHTML = '<div class="empty">填写参数后点击「生成」</div>';
-    outMeta.textContent = '';
+    resetResult();
   });
 
   btns.appendChild(runBtn);
-  btns.appendChild(fillBtn);
+  if (!fields.some(isImageField)) btns.appendChild(fillBtn);
   btns.appendChild(clearBtn);
   form.appendChild(btns);
 }
 
 function collectValues() {
   const v = {};
-  for (const x of form.querySelectorAll('[data-k]')) v[x.dataset.k] = x.value;
+  for (const x of form.querySelectorAll('[data-k]')) {
+    if (x.type !== 'file') v[x.dataset.k] = x.value;
+  }
   return v;
 }
 
 function fillDemo() {
   for (const f of current.fields || []) {
     const x = form.querySelector('[data-k="' + f.k + '"]');
-    if (!x) continue;
+    if (!x || x.type === 'file') continue;
     if (x.tagName === 'SELECT') { x.selectedIndex = 0; continue; }
     // 优先级：字段自带示例 > 占位提示 > 按字段名生成
     // 非必填且两者都没有时留空，避免把「示例内容」填进日期/编号类字段污染检索条件
@@ -5069,59 +5124,42 @@ function demoFor(f) {
   return '示例内容';
 }
 
-function doRun(btn) {
+async function doRun(btn) {
+  const tool = current;
   const values = collectValues();
-  const hasImageField = (current.fields || []).some((f) => f.type === 'file' && f.accept && f.accept.indexOf('image/') !== -1);
-
-  if (hasImageField) {
-    const imgField = current.fields.find((f) => f.type === 'file' && f.accept && f.accept.indexOf('image/') !== -1);
-    const dataUrl = fileData[imgField.k + '__dataUrl'];
-    if (!dataUrl) { toast('请先选择一张图片'); return; }
-    // 合并 dataURL 与表单值
-    const merged = { ...values, [imgField.k + '__dataUrl']: dataUrl };
-    btn.disabled = true;
-    const old = btn.textContent;
-    btn.textContent = '处理中…';
-    setTimeout(async () => {
-      try {
-        await renderCanvasResult(current, merged);
-        outMeta.textContent = '· 本地 Canvas 处理，图片未上传';
-        toast('处理完成');
-      } catch (e) {
-        out.innerHTML = '<div class="note">处理失败：' + escapeHtml(e.message) + '</div>';
-      } finally {
-        btn.disabled = false;
-        btn.textContent = old;
-      }
-    }, 20);
+  const imageField = tool.fields.find(isImageField);
+  const imageInput = imageField ? form.querySelector('[data-k="' + imageField.k + '"]') : null;
+  const image = imageInput && selectedImages.get(imageInput);
+  if (imageField && !image) {
+    toast(imageInput?.dataset.loading ? '正在读取图片，请稍候' : '请先选择一张图片');
+    imageInput?.focus();
     return;
   }
-
-  for (const f of current.fields || []) {
-    if (f.required && !String(values[f.k] || '').trim()) {
-      toast('请填写：' + f.label);
-      const x = form.querySelector('[data-k="' + f.k + '"]');
-      if (x) x.focus();
-      return;
-    }
+  for (const f of tool.fields) {
+    if (f.type === 'file' || !f.required || String(values[f.k] || '').trim()) continue;
+    toast('请填写：' + f.label);
+    form.querySelector('[data-k="' + f.k + '"]')?.focus();
+    return;
   }
+  const version = ++outputVersion;
   btn.disabled = true;
-  const old = btn.textContent;
-  btn.textContent = '生成中…';
+  btn.textContent = image ? '处理中…' : '生成中…';
   outMeta.textContent = '';
-  setTimeout(() => {
-    try {
-      const r = runEngine(current.id, values);
-      renderResult(r);
-      outMeta.textContent = '· ' + (current.free ? '免费' : current.price + ' 积分（演示版不计费）');
-      toast('生成完成');
-    } catch (e) {
-      out.innerHTML = '<div class="note">生成失败：' + escapeHtml(e.message) + '</div>';
-    } finally {
-      btn.disabled = false;
-      btn.textContent = old;
-    }
-  }, 20);
+  try {
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    if (version !== outputVersion || !btn.isConnected) return;
+    if (image) out.replaceChildren(renderCanvasResult(tool, values, image));
+    else renderResult(runEngine(tool.id, values));
+    outMeta.textContent = image ? '· 已在本地处理' : '· 演示结果';
+    toast(image ? '处理完成' : '生成完成');
+    revealResult();
+  } catch (error) {
+    out.innerHTML = '<div class="note">处理失败：' + escapeHtml(error.message) + '</div>';
+    revealResult();
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '生成';
+  }
 }
 
 function escapeHtml(s) {
@@ -5143,7 +5181,7 @@ function renderResult(r) {
       case 'quote': html += '<blockquote>' + escapeHtml(b.text) + '</blockquote>'; break;
       case 'note': html += '<div class="note">' + escapeHtml(b.text) + '</div>'; break;
       case 'ul': html += '<ul>' + (b.items || []).map((i) => '<li>' + escapeHtml(i) + '</li>').join('') + '</ul>'; break;
-      case 'ol': html += '<ol>' + (b.items || []).map((i) => '<li>' + escapeHtml(i) + '</li>') + '</ol>'; break;
+      case 'ol': html += '<ol>' + (b.items || []).map((i) => '<li>' + escapeHtml(i) + '</li>').join('') + '</ol>'; break;
       case 'kv': html += '<table><tbody>' + (b.items || []).map((x) => '<tr><th>' + escapeHtml(x.k) + '</th><td>' + escapeHtml(x.v).replace(/\n/g, '<br>') + '</td></tr>').join('') + '</tbody></table>'; break;
       case 'table': {
         const rows = b.rows || [];
@@ -5185,7 +5223,7 @@ function toGrayCanvas(img, maxSide = 1600) {
   return { w, h: hgt, ctx, canvas: cv, imageData: ctx.getImageData(0, 0, w, hgt) };
 }
 
-/* Sobel 边缘提取：低于阈值保留为黑线，其余为白底 */
+/* Sobel 边缘提取：超过阈值的像素为黑线，其余为白底。 */
 function sobelEdge(src, threshold, invert) {
   const { w, h, imageData } = src;
   const px = imageData.data;
@@ -5208,7 +5246,7 @@ function sobelEdge(src, threshold, invert) {
         gy = (g + 2 * hh + k) - (a + 2 * b + c);
       }
       const mag = Math.sqrt(gx * gx + gy * gy);
-      let v = mag > t ? 255 : 0;
+      let v = mag > t ? 0 : 255;
       if (invert) v = 255 - v;
       const p4 = i * 4;
       o[p4] = v; o[p4 + 1] = v; o[p4 + 2] = v; o[p4 + 3] = 255;
@@ -5228,10 +5266,7 @@ function downloadCanvas(cv, name) {
   }, 'image/png');
 }
 
-async function renderCanvasResult(tool, values) {
-  const dataUrl = values.image__dataUrl || Object.entries(values).find(([k]) => k.endsWith('__dataUrl'))?.[1];
-  if (!dataUrl) throw new Error('未找到图片数据');
-  const img = await loadImage(dataUrl);
+function renderCanvasResult(tool, values, img) {
   const src = toGrayCanvas(img);
 
   const wrap = document.createElement('div');
@@ -5255,6 +5290,7 @@ async function renderCanvasResult(tool, values) {
     label.textContent = '边缘阈值';
     const range = document.createElement('input');
     range.type = 'range'; range.min = '10'; range.max = '160';
+    range.setAttribute('aria-label', '边缘阈值');
     range.value = String(initial);
     const val = document.createElement('span');
     val.className = 'hint';
@@ -5355,18 +5391,12 @@ async function renderCanvasResult(tool, values) {
     wrap.append(bar, cv);
   }
 
-  out.innerHTML = '';
-  out.appendChild(wrap);
+  return wrap;
 }
 
-renderSide();
-const initial = decodeURIComponent((location.hash || '').replace(/^#/, ''));
-if (initial && tools.some((t) => t.id === initial)) selectTool(initial);
-else selectTool('write-workbench');
-window.addEventListener('hashchange', () => {
-  const id = decodeURIComponent((location.hash || '').replace(/^#/, ''));
-  if (id && tools.some((t) => t.id === id) && (!current || current.id !== id)) selectTool(id);
-});
+renderToolNavigation();
+selectTool(toolMap.has(location.hash.slice(1)) ? location.hash.slice(1) : 'write-workbench');
+window.addEventListener('hashchange', () => selectTool(location.hash.slice(1)));
 </script>
 </body>
 </html>
